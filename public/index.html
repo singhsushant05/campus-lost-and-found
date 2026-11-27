@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Lost &amp; Found Management System</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <h1>Campus Lost &amp; Found</h1>
+        <span id="cloudStatus" class="status-pill">Checking...</span>
+      </div>
+      <nav class="nav-actions">
+        <button id="myPostsBtn" class="btn btn-secondary hidden" type="button">My Posts</button>
+        <button id="reportBtn" class="btn btn-primary" type="button">+ Report Item</button>
+        <button id="loginOpenBtn" class="btn btn-secondary" type="button">Log In</button>
+        <button id="registerOpenBtn" class="btn btn-secondary" type="button">Register</button>
+        <div id="userMenu" class="user-menu hidden">
+          <span id="userNameLabel" class="user-name"></span>
+          <button id="logoutBtn" class="btn btn-secondary btn-sm" type="button">Log Out</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="filters-card" aria-label="Search and filter items">
+      <div class="filters-row">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Search by item name, description, or campus location..."
+          aria-label="Search items"
+        />
+        <select id="typeFilter" aria-label="Filter by type">
+          <option value="">All Types</option>
+          <option value="lost">Lost</option>
+          <option value="found">Found</option>
+        </select>
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="">All Categories</option>
+          <option value="Electronics">Electronics</option>
+          <option value="ID Card / Wallet">ID Card / Wallet</option>
+          <option value="Keys">Keys</option>
+          <option value="Books / Notes">Books / Notes</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Accessories">Accessories</option>
+          <option value="Other">Other</option>
+        </select>
+        <select id="statusFilter" aria-label="Filter by status">
+          <option value="open">Open</option>
+          <option value="recovered">Recovered</option>
+          <option value="closed">Closed</option>
+          <option value="">All Statuses</option>
+        </select>
+        <button id="clearFiltersBtn" class="btn btn-secondary" type="button">Reset</button>
+      </div>
+      <div class="summary-bar">
+        <span id="resultsCount">Loading items...</span>
+        <span id="activeScopeLabel" class="scope-label"></span>
+      </div>
+    </section>
+
+    <section id="itemsGrid" class="items-grid" aria-live="polite"></section>
+  </main>
+
+  <!-- Auth Modal -->
+  <dialog id="authDialog" class="modal">
+    <form id="authForm" class="modal-body" method="dialog">
+      <div class="modal-header">
+        <h2 id="authTitle">Log In</h2>
+        <button type="button" class="close-btn" data-close="authDialog" aria-label="Close">&times;</button>
+      </div>
+      <div id="authError" class="alert alert-error hidden"></div>
+
+      <div id="registerFields" class="hidden">
+        <label>
+          Full Name *
+          <input id="authName" type="text" placeholder="e.g. Sarthak Negi" />
+        </label>
+        <div class="two-col">
+          <label>
+            Roll No.
+            <input id="authRollNo" type="text" placeholder="e.g. 1024240123" />
+          </label>
+          <label>
+            Phone Number
+            <input id="authPhone" type="tel" placeholder="e.g. 9876543210" />
+          </label>
+        </div>
+      </div>
+
+      <label>
+        Email *
+        <input id="authEmail" type="email" required placeholder="name@thapar.edu" />
+      </label>
+      <label>
+        Password *
+        <input id="authPassword" type="password" required minlength="6" placeholder="Minimum 6 characters" />
+      </label>
+
+      <div class="modal-footer">
+        <button id="toggleAuthModeBtn" type="button" class="btn-link">
+          Need an account? Register
+        </button>
+        <button id="authSubmitBtn" type="submit" class="btn btn-primary">Log In</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Report Item Modal -->
+  <dialog id="reportDialog" class="modal">
+    <form id="reportForm" class="modal-body" enctype="multipart/form-data">
+      <div class="modal-header">
+        <h2>Report Lost or Found Item</h2>
+        <button type="button" class="close-btn" data-close="reportDialog" aria-label="Close">&times;</button>
+      </div>
+      <div id="reportError" class="alert alert-error hidden"></div>
+
+      <div class="two-col">
+        <label>
+          Report Type *
+          <select id="itemType" required>
+            <option value="lost">Lost Item</option>
+            <option value="found">Found Item</option>
+          </select>
+        </label>
+        <label>
+          Category *
+          <select id="itemCategory" required>
+            <option value="Electronics">Electronics</option>
+            <option value="ID Card / Wallet">ID Card / Wallet</option>
+            <option value="Keys">Keys</option>
+            <option value="Books / Notes">Books / Notes</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+      </div>
+
+      <label>
+        Item Title *
+        <input id="itemTitle" type="text" required placeholder="e.g. Black Dell Laptop Charger" />
+      </label>
+
+      <div class="two-col">
+        <label>
+          Campus Location *
+          <input id="itemLocation" type="text" required placeholder="e.g. CSED L430, Library, COS" />
+        </label>
+        <label>
+          Date Lost / Found *
+          <input id="itemDate" type="date" required />
+        </label>
+      </div>
+
+      <label>
+        Description *
+        <textarea id="itemDescription" rows="3" required placeholder="Describe color, brand, distinguishing marks, or where to collect it..."></textarea>
+      </label>
+
+      <label>
+        Additional Contact Note (optional)
+        <input id="itemContact" type="text" placeholder="e.g. Available at Hostel J reception after 5 PM" />
+      </label>
+
+      <label>
+        Upload Image (optional, max 5MB)
+        <input id="itemImage" type="file" accept="image/*" />
+      </label>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="reportDialog">Cancel</button>
+        <button id="reportSubmitBtn" type="submit" class="btn btn-primary">Submit Report</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Item Details Modal -->
+  <dialog id="detailDialog" class="modal modal-wide">
+    <div id="detailContent" class="modal-body"></div>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>
+
